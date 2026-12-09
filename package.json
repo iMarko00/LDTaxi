@@ -1,0 +1,13 @@
+{
+  "name": "ldtaxi-site",
+  "private": true,
+  "description": "www.ldtaxi.at: static site, no build step. npm is only for the device QA (Playwright + axe).",
+  "scripts": {
+    "qa": "node qa/device-qa.cjs",
+    "qa:browsers": "playwright install chromium webkit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.65.1"
+  }
+}

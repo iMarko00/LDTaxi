@@ -1,0 +1,10 @@
+# GitHub Pages (Jekyll) publishes the repo root. Keep the dev files off www.ldtaxi.at.
+# Dot-folders (.github, .claude) are never published.
+exclude:
+  - README.md
+  - package.json
+  - package-lock.json
+  - node_modules
+  - qa
+  - qa-report
+  - tools

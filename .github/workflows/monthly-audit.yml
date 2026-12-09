@@ -1,0 +1,85 @@
+# Monthly audit: on the 1st of every month (and on demand: Actions → Monthly audit → Run workflow) it scans the
+# whole history for secrets, checks the QA tooling's dependencies, runs the device QA, and opens an issue with the
+# results and a short manual checklist. GitHub e-mails the issue to the repo owner. Close it when the checklist is done.
+name: Monthly audit
+
+on:
+  schedule:
+    - cron: '0 7 1 * *' # 07:00 UTC on the 1st
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Secret scan (whole history)
+        id: secrets
+        continue-on-error: true
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git --no-banner --redact --report-format csv --report-path leaks.csv . > gitleaks.txt 2>&1
+
+      # The site ships no npm packages; these are the QA tools (dev only), so audit all of them.
+      - name: npm audit
+        id: audit
+        continue-on-error: true
+        run: npm audit > npm-audit.txt 2>&1
+
+      - name: Outdated dependencies
+        continue-on-error: true
+        run: npm outdated > npm-outdated.txt 2>&1 || true
+
+      - name: Device QA
+        id: checks
+        continue-on-error: true
+        run: (npx playwright install --with-deps chromium webkit && npm run qa) > checks.txt 2>&1
+
+      - name: Open the audit issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SECRETS: ${{ steps.secrets.outcome }}
+          AUDIT: ${{ steps.audit.outcome }}
+          CHECKS: ${{ steps.checks.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mark() { [ "$1" = success ] && echo "✅" || echo "❌"; }
+          month=$(date -u +%Y-%m)
+          {
+            echo "Automatic monthly audit for **${month}**. Full logs: ${RUN_URL}"
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Secret scan, whole history (gitleaks) | $(mark "$SECRETS") |"
+            echo "| npm audit (QA tools) | $(mark "$AUDIT") |"
+            echo "| Device QA (all pages, 13 sizes, DE/EN/SR/RU, Chromium + WebKit) | $(mark "$CHECKS") |"
+            echo
+            echo "<details><summary>npm audit</summary>"; echo; echo '```'; tail -n 40 npm-audit.txt; echo '```'; echo "</details>"
+            echo "<details><summary>Outdated dependencies</summary>"; echo; echo '```'; cat npm-outdated.txt; echo '```'; echo "</details>"
+            if [ "$CHECKS" != success ]; then echo "<details><summary>Device QA</summary>"; echo; echo '```'; tail -n 60 checks.txt; echo '```'; echo "</details>"; fi
+            if [ "$SECRETS" != success ]; then echo; echo "**Secret found** (values redacted, details in the run log). Rotate the key first, then remove it from history."; fi
+            echo
+            echo "## Manual checklist"
+            echo "- [ ] Every ❌ above fixed or explained here"
+            echo "- [ ] Google Search Console: no new indexing or page-experience errors; sitemap read without errors"
+            echo "- [ ] Google Business Profile: phone, hours and service areas still right; new reviews answered"
+            echo "- [ ] Phone, address and hours identical in the JSON-LD (index.html), the Impressum and the GBP"
+            echo "- [ ] Contact form: one test request still arrives at the FormSubmit inbox"
+            echo "- [ ] Dependencies: Playwright / axe updates applied (dev tools only)"
+            echo "- [ ] Keys: nothing in chat, tickets or the repo; rotate any key that was shown anywhere"
+          } > body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Monthly audit ${month}" --body-file body.md
