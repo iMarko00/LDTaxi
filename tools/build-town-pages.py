@@ -264,7 +264,7 @@ TOWNS = [
 ]
 
 ICON_PHONE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
-LANG_SWITCH = '<div class="language-switch" role="group" aria-label="Sprache wählen" data-i18n-aria="languageLabel"><button type="button" data-language="de" lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><span aria-hidden="true">/</span><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button><span aria-hidden="true">/</span><button type="button" data-language="sr" lang="sr-Cyrl" aria-label="Српски (ћирилица)" aria-pressed="false">СР</button><span aria-hidden="true">/</span><button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false">РУ</button></div>'
+LANG_SWITCH = '<div class="language-switch" role="group" aria-label="Sprache wählen" data-i18n-aria="languageLabel"><button type="button" data-language="de" lang="de" aria-label="DE – Deutsch" aria-pressed="true">DE</button><span aria-hidden="true">/</span><button type="button" data-language="en" lang="en" aria-label="EN – English" aria-pressed="false">EN</button><span aria-hidden="true">/</span><button type="button" data-language="sr" lang="sr-Cyrl" aria-label="СР – Српски (ћирилица)" aria-pressed="false">СР</button><span aria-hidden="true">/</span><button type="button" data-language="ru" lang="ru" aria-label="РУ – Русский" aria-pressed="false">РУ</button></div>'
 
 e = html.escape
 
@@ -361,7 +361,7 @@ def page(t):
 <body class="town-page" data-page="town">
 <a class="skip-link" href="#main" data-i18n="skip">Zum Inhalt</a>
 <header class="site-header container">
-<a class="brand" href="/" aria-label="LD Taxi – Startseite" data-i18n-aria="homeLabel"><span class="brand-badge">LD</span><span>Taxi</span></a>
+<a class="brand" href="/" aria-label="LD Taxi – Startseite" data-i18n-aria="homeLabel"><span class="brand-badge">LD</span> <span>Taxi</span></a>
 <div class="header-actions"><nav aria-label="Hauptnavigation" data-i18n-aria="navLabel"><a href="/#leistungen" data-i18n="navServices">Leistungen</a><a href="/#kontakt" data-i18n="contact">Kontakt</a></nav><a class="button primary header-call" href="{PHONE_HREF}">{ICON_PHONE}<span data-i18n="call">Anrufen</span></a></div>
 </header>
 <main id="main">
